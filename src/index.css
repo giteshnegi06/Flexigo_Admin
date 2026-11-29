@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
-/* Same palette as the guest website (see frontend/src/app/globals.css); all text pairs pass WCAG AA. */
+/* Same palette as the guest website (see frontend/src/app/globals.css); all text pairs pass WCAG AA.
+   The admin sits on a soft grey canvas with white cards; forest (almost black) marks what is active. */
 @theme {
   --color-forest: #1c2b24;
   --color-forest-soft: #2c4237;
   --color-stone: #f8f5f0;
+  --color-canvas: #ededea;
   --color-pine: #b8862f;
   --color-pine-dark: #8a5d1a;
   --color-ink: #1f2622;
@@ -13,11 +15,19 @@
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* The one card style used on every page. */
+@utility card {
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(22 32 27 / 0.04), 0 10px 30px -18px rgb(22 32 27 / 0.18);
+}
+
 @layer base {
   body {
-    background: var(--color-stone);
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
   .lucide {
     stroke-width: 1.75;
@@ -26,4 +36,11 @@
     outline: 3px solid var(--color-pine);
     outline-offset: 2px;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

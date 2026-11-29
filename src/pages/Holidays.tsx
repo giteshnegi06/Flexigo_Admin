@@ -53,7 +53,7 @@ export function HolidaysPage() {
       <PageTitle title="Holidays" />
       <p className="-mt-2 mb-5 max-w-2xl text-sm text-muted">These dates are highlighted in the website calendar, and listed under it so guests can plan long weekends. Adding a date that already exists renames it.</p>
       <ErrorNote message={error} />
-      <form onSubmit={add} className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+      <form onSubmit={add} className="mb-6 flex flex-wrap items-end gap-3 card p-4">
         <label className="flex flex-col gap-1 text-sm font-medium text-forest">
           Date
           <input type="date" required value={day} onChange={(e) => setDay(e.target.value)} className="min-h-11 rounded-xl border border-line px-3" />
@@ -62,9 +62,9 @@ export function HolidaysPage() {
           Name
           <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="For example, Diwali" className="min-h-11 rounded-xl border border-line px-3" />
         </label>
-        <button disabled={busy} className="min-h-11 rounded-[10px] bg-forest px-5 text-sm font-semibold text-white disabled:opacity-50">Add holiday</button>
+        <button disabled={busy} className="min-h-11 rounded-full bg-forest px-5 text-sm font-semibold text-white disabled:opacity-50">Add holiday</button>
       </form>
-      <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+      <div className="overflow-hidden card">
         <ul className="divide-y divide-line">
           {upcoming.map((h) => (
             <li key={h.id} className="flex items-center gap-4 px-4 py-3">

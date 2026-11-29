@@ -117,8 +117,8 @@ function HomeFormModal({ home, locations, onClose, onSaved }: { home: Home | nul
       onClose={onClose}
       footer={
         <div className="flex flex-wrap items-center gap-3">
-          <button form={formId} disabled={busy} className="min-h-11 rounded-[10px] bg-forest px-6 font-semibold text-white hover:bg-forest-soft disabled:opacity-60">{busy ? "Saving..." : home ? "Save changes" : "Add property"}</button>
-          <button type="button" onClick={onClose} className="min-h-11 rounded-[10px] px-4 text-sm font-semibold text-forest hover:bg-stone">Cancel</button>
+          <button form={formId} disabled={busy} className="min-h-11 rounded-full bg-forest px-6 font-semibold text-white hover:bg-forest-soft disabled:opacity-60">{busy ? "Saving..." : home ? "Save changes" : "Add property"}</button>
+          <button type="button" onClick={onClose} className="min-h-11 rounded-full px-4 text-sm font-semibold text-forest hover:bg-stone">Cancel</button>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         </div>
       }
@@ -233,12 +233,12 @@ export function HomesPage() {
       <PageTitle title="Properties and prices" />
       <ErrorNote message={error} />
       {done && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{done}</p>}
-      <button onClick={() => { setOpen({ home: null }); setDone(null); }} className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
+      <button onClick={() => { setOpen({ home: null }); setDone(null); }} className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
         <Plus size={18} aria-hidden /> Add a property
       </button>
       <ul className="grid gap-3">
         {homes.map((h) => (
-          <li key={h.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line">
+          <li key={h.id} className="flex flex-wrap items-center gap-4 card p-4">
             <img src={imgSrc(h.coverPhoto)} alt="" className="h-16 w-24 rounded-xl bg-stone object-cover" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-forest">
@@ -247,7 +247,7 @@ export function HomesPage() {
               <p className="text-sm text-muted">{place(h)} · <span className="capitalize">{h.propertyType}</span> · {h.maxGuests} guests · {h.bedrooms} bedrooms</p>
               <p className="text-sm text-forest">{inr(h.nightlyPrice)} a night · {h.photos.length} photos</p>
             </div>
-            <button onClick={() => { setOpen({ home: h }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold text-forest ring-1 ring-line hover:bg-stone">
+            <button onClick={() => { setOpen({ home: h }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-forest ring-1 ring-line hover:bg-stone">
               <Pencil size={16} aria-hidden /> Edit
             </button>
           </li>

@@ -5,7 +5,7 @@ import { imgSrc, uploadImage } from "../lib/api";
 // Photo pickers for the admin forms. Photos are shrunk in the browser, uploaded to the database, and the form
 // keeps their path ("/api/media/<id>"). An image address can still be pasted instead.
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold";
 
 function useDrop(onFiles: (files: File[]) => void) {
   const [over, setOver] = useState(false);

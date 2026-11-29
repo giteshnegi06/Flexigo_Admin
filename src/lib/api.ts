@@ -134,3 +134,9 @@ export async function uploadImage(file: File): Promise<string> {
   if (!res.ok) throw new ApiError(body.error ?? `Upload failed (${res.status})`, res.status);
   return body.url as string;
 }
+
+/** One guest's stay (or a pending enquiry) on the timeline. Check-out is the morning they leave. */
+export type Stay = { id: number; homeId: number; name: string; phone: string; checkIn: string; checkOut: string; adults: number; children: number; quotedTotal: number; status: EnquiryStatus };
+/** Back-to-back blocked nights: `to` is the morning after the last night. */
+export type Block = { homeId: number; source: BlockedNight["source"]; note: string | null; from: string; to: string };
+export type StaysData = { today: string; homes: { id: number; name: string; coverPhoto: string }[]; stays: Stay[]; blocks: Block[] };

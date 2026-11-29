@@ -46,7 +46,7 @@ export function MessagesPage() {
       </div>
       <ul className="grid gap-3">
         {shown.map((m) => (
-          <li key={m.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line sm:p-5">
+          <li key={m.id} className="card p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-forest">#{m.id} · {m.name}</p>
@@ -61,7 +61,7 @@ export function MessagesPage() {
             </div>
           </li>
         ))}
-        {loaded && !shown.length && <li className="rounded-2xl bg-white px-4 py-6 text-sm text-muted ring-1 ring-line">No messages here yet.</li>}
+        {loaded && !shown.length && <li className="card px-4 py-6 text-sm text-muted">No messages here yet.</li>}
       </ul>
     </>
   );

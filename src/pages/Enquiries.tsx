@@ -51,7 +51,7 @@ export function EnquiriesPage() {
   return (
     <>
       <PageTitle title="Enquiries">
-        <button onClick={exportCsv} disabled={!rows.length} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-sm font-semibold text-forest hover:bg-forest hover:text-white disabled:opacity-50">
+        <button onClick={exportCsv} disabled={!rows.length} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-forest hover:bg-forest hover:text-white disabled:opacity-50">
           <Download size={16} aria-hidden /> Export to Excel
         </button>
       </PageTitle>
@@ -66,11 +66,11 @@ export function EnquiriesPage() {
       {loading ? (
         <p className="text-muted">Loading...</p>
       ) : rows.length === 0 ? (
-        <p className="rounded-2xl bg-white p-6 text-muted ring-1 ring-line">No enquiries in this list.</p>
+        <p className="card p-6 text-muted">No enquiries in this list.</p>
       ) : (
         <ul className="grid gap-3">
           {rows.map((e) => (
-            <li key={e.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line sm:p-5">
+            <li key={e.id} className="card p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-forest">#{e.id} · {e.name}</p>

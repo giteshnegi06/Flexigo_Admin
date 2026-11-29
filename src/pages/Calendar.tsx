@@ -1,62 +1,56 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { api, prettyDate, type BlockedNight, type Home } from "../lib/api";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { api, type StaysData } from "../lib/api";
+import { addDays, daysBetween, fmt, nowIst } from "../lib/dates";
 import { ErrorNote, PageTitle } from "../components/Layout";
-import { Select } from "../components/Select";
+import { Legend, Timeline, toBars } from "../components/Timeline";
+import { StayCard } from "../components/StayCard";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const sourceStyle: Record<BlockedNight["source"], string> = {
-  manual: "bg-pine-dark text-white",
-  airbnb: "bg-rose-700 text-white",
-  booking: "bg-forest text-white",
-};
+// The calendar: every property for four weeks on one timeline, starting just before today. Tap a stay to see the guest. Tap an empty
+// night, then another on the same row, to pick nights to block (or free nights you blocked earlier).
+type Pick = { homeId: number; from: string; to: string | null };
+const DAYS = 28;
+const STEP = 14;
+const BEFORE = 3; // days of the past shown before today
 
 export function CalendarPage() {
-  const [homes, setHomes] = useState<Home[]>([]);
-  const [homeId, setHomeId] = useState<number | null>(null);
-  const now = new Date();
-  const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
-  const [blocked, setBlocked] = useState<BlockedNight[]>([]);
-  const [range, setRange] = useState<{ from: string; to: string | null } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [today] = useState(() => nowIst().date);
+  const [start, setStart] = useState(() => addDays(today, -BEFORE));
+  const [data, setData] = useState<StaysData | null>(null);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    api<Home[]>("/admin/homes")
-      .then((hs) => {
-        setHomes(hs);
-        setHomeId((id) => id ?? hs[0]?.id ?? null);
-      })
-      .catch((e: Error) => setError(e.message));
-  }, []);
-
-  const days = new Date(month.y, month.m + 1, 0).getDate();
-  const first = iso(month.y, month.m, 1);
-  const last = iso(month.y, month.m, days);
-  const offset = (new Date(month.y, month.m, 1).getDay() + 6) % 7; // weeks start on Monday
+  const [error, setError] = useState<string | null>(null);
+  const end = addDays(start, DAYS - 1);
+  const home = addDays(today, -BEFORE);
+  const span = `${fmt(start, { day: "numeric", month: "short" })} – ${fmt(end, { day: "numeric", month: "short", year: "numeric" })}`;
 
   const load = useCallback(() => {
-    if (!homeId) return;
-    api<BlockedNight[]>(`/admin/blocked-dates?homeId=${homeId}&from=${first}&to=${last}`).then(setBlocked).catch((e: Error) => setError(e.message));
-  }, [homeId, first, last]);
+    api<StaysData>(`/admin/stays?from=${start}&to=${end}`)
+      .then(setData)
+      .catch((e: Error) => setError(e.message));
+  }, [start, end]);
   useEffect(load, [load]);
 
-  const byNight = useMemo(() => new Map(blocked.map((b) => [b.night, b])), [blocked]);
-  const inRange = (d: string) => range && (range.to ? d >= range.from && d <= range.to : d === range.from);
+  const go = (to: string) => {
+    setStart(to);
+    setPick(null);
+    setChosen(null);
+  };
 
-  function pick(d: string) {
-    if (!range || range.to) setRange({ from: d, to: null });
-    else setRange(d < range.from ? { from: d, to: range.from } : { from: range.from, to: d });
+  function pickDay(homeId: number, d: string) {
+    setChosen(null);
+    if (!pick || pick.to || pick.homeId !== homeId) setPick({ homeId, from: d, to: null });
+    else setPick(d < pick.from ? { homeId, from: d, to: pick.from } : { homeId, from: pick.from, to: d });
   }
 
-  async function apply(action: "block" | "unblock") {
-    if (!range || !homeId) return;
+  async function apply(homeId: number, from: string, to: string, action: "block" | "unblock") {
     setBusy(true);
     setError(null);
     try {
-      await api("/admin/blocked-dates", { method: "POST", body: JSON.stringify({ homeId, from: range.from, to: range.to ?? range.from, action, note: action === "block" ? "Blocked in admin" : undefined }) });
-      setRange(null);
+      await api("/admin/blocked-dates", { method: "POST", body: JSON.stringify({ homeId, from, to, action, note: action === "block" ? "Blocked in admin" : undefined }) });
+      setPick(null);
+      setChosen(null);
       load();
     } catch (e) {
       setError((e as Error).message);
@@ -65,67 +59,61 @@ export function CalendarPage() {
     }
   }
 
-  const step = (d: number) => setMonth(({ y, m }) => ({ y: m + d < 0 ? y - 1 : m + d > 11 ? y + 1 : y, m: (m + d + 12) % 12 }));
-  const title = new Date(month.y, month.m, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const homeName = (id: number) => data?.homes.find((h) => h.id === id)?.name ?? "";
+  const bar = data && chosen ? toBars(data).find((b) => b.key === chosen) : null;
+  const last = pick ? (pick.to ?? pick.from) : null;
+  const nights = pick && last ? daysBetween(pick.from, last) + 1 : 0;
+  const dark = "rounded-full px-4 min-h-10 text-sm font-semibold disabled:opacity-50";
 
   return (
     <>
-      <PageTitle title="Calendar">
-        <Select
-          label="Property"
-          hideLabel
-          className="w-full sm:w-64"
-          value={homeId}
-          onChange={(v) => {
-            setHomeId(v);
-            setRange(null);
-          }}
-          options={homes.map((h) => ({ value: h.id, label: h.name }))}
-        />
+      <PageTitle title="Calendar" subtitle="Every property, night by night. Tap a stay to see the guest, or tap empty nights to block them.">
+        <div className="flex items-center gap-2">
+          <button onClick={() => go(addDays(start, -STEP))} aria-label="Two weeks earlier" className="grid size-11 place-items-center rounded-full bg-white hover:bg-forest hover:text-white"><ChevronLeft size={20} aria-hidden /></button>
+          <p className="min-w-44 text-center text-base font-semibold text-forest" aria-live="polite">{span}</p>
+          <button onClick={() => go(addDays(start, STEP))} aria-label="Two weeks later" className="grid size-11 place-items-center rounded-full bg-white hover:bg-forest hover:text-white"><ChevronRight size={20} aria-hidden /></button>
+          {start !== home && (
+            <button onClick={() => go(home)} className="min-h-11 rounded-full bg-white px-4 text-sm font-medium hover:bg-forest hover:text-white">Today</button>
+          )}
+        </div>
       </PageTitle>
       <ErrorNote message={error} />
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <button onClick={() => step(-1)} className="grid size-11 place-items-center rounded-full ring-1 ring-line" aria-label="Previous month"><ChevronLeft aria-hidden /></button>
-          <h2 className="text-lg font-semibold text-forest">{title}</h2>
-          <button onClick={() => step(1)} className="grid size-11 place-items-center rounded-full ring-1 ring-line" aria-label="Next month"><ChevronRight aria-hidden /></button>
+
+      <section aria-label={`Stays from ${span}`} className="card p-4 sm:p-6">
+        {data ? <Timeline data={data} from={start} days={DAYS} selected={chosen} onSelect={(b) => { setPick(null); setChosen(b.key); }} pick={pick} onPickDay={pickDay} /> : <div className="h-64 animate-pulse rounded-2xl bg-canvas" />}
+        <div className="mt-5 border-t border-[#ecebe7] pt-4">
+          <Legend kinds={["stay", "pending", "airbnb", "booking", "manual", "past"]} />
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-1">{d}</div>)}
+      </section>
+      <p className="mt-3 px-1 text-xs text-muted">Only nights you blocked here can be freed here. Airbnb and direct bookings change at their source.</p>
+
+      {/* Picked nights: what to do with them */}
+      {pick && last && (
+        <div role="region" aria-label="Picked nights" className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-[1.5rem] bg-forest p-3 pl-5 text-white shadow-2xl sm:rounded-full">
+          <p className="min-w-0 flex-1 text-sm">
+            <span className="font-semibold">{homeName(pick.homeId)}</span>
+            <span className="text-white/75"> · {fmt(pick.from, { day: "numeric", month: "short" })}{pick.to && pick.to !== pick.from ? ` to ${fmt(pick.to, { day: "numeric", month: "short" })}` : ""} · {nights} {nights === 1 ? "night" : "nights"}</span>
+            {!pick.to && <span className="block text-xs text-white/60">Tap another night on this row to pick a range.</span>}
+          </p>
+          <button disabled={busy} onClick={() => apply(pick.homeId, pick.from, last, "block")} className={`${dark} bg-white text-forest hover:bg-stone`}>Block</button>
+          <button disabled={busy} onClick={() => apply(pick.homeId, pick.from, last, "unblock")} className={`${dark} bg-white/10 hover:bg-white/20`}>Free</button>
+          <button onClick={() => setPick(null)} aria-label="Clear picked nights" className="grid size-10 place-items-center rounded-full hover:bg-white/10"><X size={18} aria-hidden /></button>
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {Array.from({ length: offset }, (_, i) => <div key={"e" + i} />)}
-          {Array.from({ length: days }, (_, i) => {
-            const d = iso(month.y, month.m, i + 1);
-            const b = byNight.get(d);
-            const sel = inRange(d);
-            return (
-              <button
-                key={d}
-                onClick={() => pick(d)}
-                aria-pressed={!!sel}
-                aria-label={`${prettyDate(d)}${b ? `, blocked (${b.source})` : ", free"}`}
-                className={`aspect-square min-h-11 rounded-xl text-sm font-medium ${b ? sourceStyle[b.source] : "bg-stone/60 text-forest hover:bg-stone"} ${sel ? "ring-3 ring-forest ring-offset-1" : ""}`}
-              >
-                {i + 1}
+      )}
+
+      {/* The stay that was tapped */}
+      {bar && data && (
+        <div role="dialog" aria-label={`${bar.label}, details`} className="fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-[1.75rem] bg-forest p-3 shadow-2xl">
+          <button onClick={() => setChosen(null)} aria-label="Close" className="absolute right-5 top-5 z-10 grid size-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={18} aria-hidden /></button>
+          <StayCard bar={bar} home={homeName(bar.homeId)} today={today}>
+            {bar.kind === "manual" && (
+              <button disabled={busy} onClick={() => apply(bar.homeId, bar.from, addDays(bar.to, -1), "unblock")} className="mt-5 min-h-10 w-full rounded-full bg-white text-sm font-semibold text-forest hover:bg-stone disabled:opacity-50">
+                Free these nights
               </button>
-            );
-          })}
+            )}
+          </StayCard>
         </div>
-        <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted">
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-pine-dark" /> Blocked by you</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-rose-700" /> Booked on Airbnb</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-forest" /> Direct booking</span>
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
-        <p className="flex-1 text-sm text-forest">
-          {range ? <>Selected {prettyDate(range.from)}{range.to && range.to !== range.from ? ` to ${prettyDate(range.to)}` : ""}. {range.to ? "" : "Tap another night to select a range."}</> : "Tap a night, then another, to select the nights to block or free."}
-        </p>
-        <button disabled={!range || busy} onClick={() => apply("block")} className="min-h-11 rounded-[10px] bg-forest px-5 text-sm font-semibold text-white disabled:opacity-50">Block nights</button>
-        <button disabled={!range || busy} onClick={() => apply("unblock")} className="min-h-11 rounded-[10px] bg-white px-5 text-sm font-semibold text-forest ring-1 ring-line hover:ring-forest disabled:opacity-50">Free nights</button>
-      </div>
-      <p className="mt-3 text-xs text-muted">Only nights you blocked here can be freed here. Airbnb and direct bookings are changed at their source.</p>
+      )}
     </>
   );
 }

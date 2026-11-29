@@ -31,7 +31,7 @@ function ImageEditor({ image, onSaved }: { image: SiteImage; onSaved: (i: SiteIm
 
   const input = "mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base outline-none focus:border-forest";
   return (
-    <form onSubmit={save} className="rounded-2xl bg-white p-4 ring-1 ring-line sm:p-5">
+    <form onSubmit={save} className="card p-4 sm:p-5">
       <div className="min-w-0">
         <p className="mb-3 font-semibold text-forest">{image.label}</p>
         <ImageUpload label="Photo" value={url} onChange={setUrl} />
@@ -40,7 +40,7 @@ function ImageEditor({ image, onSaved }: { image: SiteImage; onSaved: (i: SiteIm
           <input required minLength={3} maxLength={200} value={alt} onChange={(e) => setAlt(e.target.value)} className={input} />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button disabled={busy || !changed} className="min-h-11 rounded-[10px] bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
+          <button disabled={busy || !changed} className="min-h-11 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
           {note && <p role="status" className={`text-sm ${note.ok ? "text-emerald-800" : "text-red-700"}`}>{note.text}</p>}
           {!note && changed && <p className="text-xs text-muted">Not saved yet.</p>}
         </div>
