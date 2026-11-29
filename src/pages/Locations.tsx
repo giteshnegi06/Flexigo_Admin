@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { api, imgSrc, type Location } from "../lib/api";
+import { api, thumbSrc, type Location } from "../lib/api";
 import { ErrorNote, PageTitle } from "../components/Layout";
 import { FormSection, Modal } from "../components/Modal";
 import { ImageUpload } from "../components/ImageUpload";
@@ -93,23 +93,31 @@ export function LocationsPage() {
 
   return (
     <>
-      <PageTitle title="Locations" />
-      <p className="-mt-2 mb-5 max-w-2xl text-sm text-muted">Each location is a photo card under the home page hero. Guests click it to see every property there. Choose a property's location when you add or edit the property.</p>
+      <PageTitle title="Locations" subtitle="Each location is a photo card under the home page hero. Guests tap it to see every property there.">
+        <button onClick={() => { setOpen({ location: null }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
+          <Plus size={18} aria-hidden /> Add a location
+        </button>
+      </PageTitle>
       <ErrorNote message={error} />
-      {done && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{done}</p>}
-      <button onClick={() => { setOpen({ location: null }); setDone(null); }} className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
-        <Plus size={18} aria-hidden /> Add a location
-      </button>
-      <ul className="grid gap-3">
+      {done && <p role="status" className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{done}</p>}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
         {rows.map((l) => (
-          <li key={l.id} className="flex flex-wrap items-center gap-4 card p-4">
-            <img src={imgSrc(l.image)} alt="" className="h-20 w-16 rounded-xl bg-stone object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-forest">{l.name} {!l.isActive && <span className="ml-1 rounded-full bg-stone px-2 py-0.5 text-xs text-muted">Hidden</span>}</p>
-              <p className="text-sm text-muted">{l.homes} {l.homes === 1 ? "property" : "properties"} · /locations/{l.slug}</p>
+          <li key={l.id} className="card flex flex-col overflow-hidden p-2">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.4rem] bg-canvas">
+              {l.image && <img src={thumbSrc(l.image)} alt="" loading="lazy" className="size-full object-cover" />}
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden />
+              {!l.isActive && <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-ink">Hidden</span>}
+              <span className="absolute inset-x-0 bottom-0 p-4 text-white">
+                <span className="block text-xl font-semibold leading-tight">{l.name}</span>
+                <span className="mt-0.5 block text-sm text-white/80">{l.homes ? `${l.homes} ${l.homes === 1 ? "property" : "properties"}` : "No properties yet"}</span>
+              </span>
             </div>
-            <button onClick={() => { setOpen({ location: l }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-forest ring-1 ring-line hover:bg-stone"><Pencil size={16} aria-hidden /> Edit</button>
-            <button onClick={() => remove(l)} aria-label={`Remove ${l.name}`} className="grid size-11 place-items-center rounded-full text-muted hover:bg-stone hover:text-rose-700"><Trash2 size={18} aria-hidden /></button>
+            <div className="flex items-center gap-2 px-1 pb-1 pt-2">
+              <button onClick={() => { setOpen({ location: l }); setDone(null); }} aria-label={`Edit ${l.name}`} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold text-forest ring-1 ring-line hover:bg-forest hover:text-white hover:ring-forest">
+                <Pencil size={15} aria-hidden /> Edit
+              </button>
+              <button onClick={() => remove(l)} aria-label={`Remove ${l.name}`} className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-rose-50 hover:text-rose-700"><Trash2 size={17} aria-hidden /></button>
+            </div>
           </li>
         ))}
       </ul>

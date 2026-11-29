@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { MapPin, Pencil, Plus } from "lucide-react";
-import { api, imgSrc, inr, type Home, type Location, type PropertyType } from "../lib/api";
+import { BedDouble, Images, MapPin, Pencil, Plus, Users } from "lucide-react";
+import { api, imgSrc, inr, thumbSrc, type Home, type Location, type PropertyType } from "../lib/api";
 import { ErrorNote, PageTitle } from "../components/Layout";
 import { FormSection, Modal } from "../components/Modal";
 import { ImageUpload, PhotoManager, type Photo } from "../components/ImageUpload";
@@ -230,26 +230,36 @@ export function HomesPage() {
 
   return (
     <>
-      <PageTitle title="Properties and prices" />
+      <PageTitle title="Properties and prices" subtitle={homes.length ? `${homes.length} ${homes.length === 1 ? "property" : "properties"} · tap Edit to change details, prices or photos` : undefined}>
+        <button onClick={() => { setOpen({ home: null }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
+          <Plus size={18} aria-hidden /> Add a property
+        </button>
+      </PageTitle>
       <ErrorNote message={error} />
-      {done && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{done}</p>}
-      <button onClick={() => { setOpen({ home: null }); setDone(null); }} className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
-        <Plus size={18} aria-hidden /> Add a property
-      </button>
-      <ul className="grid gap-3">
+      {done && <p role="status" className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{done}</p>}
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {homes.map((h) => (
-          <li key={h.id} className="flex flex-wrap items-center gap-4 card p-4">
-            <img src={imgSrc(h.coverPhoto)} alt="" className="h-16 w-24 rounded-xl bg-stone object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-forest">
-                {h.name} {!h.isActive && <span className="ml-1 rounded-full bg-stone px-2 py-0.5 text-xs font-medium text-muted">Hidden</span>}
-              </p>
-              <p className="text-sm text-muted">{place(h)} · <span className="capitalize">{h.propertyType}</span> · {h.maxGuests} guests · {h.bedrooms} bedrooms</p>
-              <p className="text-sm text-forest">{inr(h.nightlyPrice)} a night · {h.photos.length} photos</p>
+          <li key={h.id} className="card flex flex-col overflow-hidden p-2">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.4rem] bg-canvas">
+              {h.coverPhoto && <img src={thumbSrc(h.coverPhoto)} alt="" loading="lazy" className="size-full object-cover" />}
+              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium capitalize text-ink">{h.propertyType}</span>
+              {!h.isActive && <span className="absolute right-3 top-3 rounded-full bg-forest px-3 py-1 text-xs font-medium text-white">Hidden from website</span>}
             </div>
-            <button onClick={() => { setOpen({ home: h }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-forest ring-1 ring-line hover:bg-stone">
-              <Pencil size={16} aria-hidden /> Edit
-            </button>
+            <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+              <p className="text-lg font-semibold leading-tight text-forest">{h.name}</p>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><MapPin size={14} aria-hidden /> {place(h)}</p>
+              <ul className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-ink">
+                <li className="flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1"><Users size={13} aria-hidden /> {h.maxGuests} guests</li>
+                <li className="flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1"><BedDouble size={13} aria-hidden /> {h.bedrooms} {h.bedrooms === 1 ? "bedroom" : "bedrooms"}</li>
+                <li className="flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1"><Images size={13} aria-hidden /> {h.photos.length} photos</li>
+              </ul>
+              <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                <p className="text-sm text-muted"><span className="text-xl font-semibold text-forest">{inr(h.nightlyPrice)}</span> a night</p>
+                <button onClick={() => { setOpen({ home: h }); setDone(null); }} aria-label={`Edit ${h.name}`} className="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-forest ring-1 ring-line hover:bg-forest hover:text-white hover:ring-forest">
+                  <Pencil size={15} aria-hidden /> Edit
+                </button>
+              </div>
+            </div>
           </li>
         ))}
       </ul>

@@ -98,6 +98,8 @@ export type Location = { id: number; slug: string; name: string; description: st
 
 /** Where to load a photo from. Uploaded photos are saved as "/api/media/<id>", which lives on the API server. */
 export const imgSrc = (url: string) => (url.startsWith("/api/media/") ? API + url : url);
+/** A smaller copy for cards: Unsplash photos are asked for at card size instead of full width. */
+export const thumbSrc = (url: string, width = 720) => (url.startsWith("https://images.unsplash.com/") ? url.replace(/([?&])w=\d+/, `$1w=${width}`) : imgSrc(url));
 
 const MAX_SIDE = 2000; // longest side after shrinking; plenty for full-screen photos
 const QUALITY = 0.82;
