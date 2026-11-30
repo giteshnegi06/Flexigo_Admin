@@ -13,6 +13,7 @@ import { HolidaysPage } from "./pages/Holidays";
 import { ImagesPage } from "./pages/Images";
 import { LocationsPage } from "./pages/Locations";
 import { MessagesPage } from "./pages/Messages";
+import { ReviewsPage } from "./pages/Reviews";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   return token.get() ? children : <Navigate to="/login" replace />;
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: "calendar", element: <CalendarPage /> },
       { path: "holidays", element: <HolidaysPage /> },
       { path: "messages", element: <MessagesPage /> },
+      { path: "reviews", element: <ReviewsPage /> },
       { path: "images", element: <ImagesPage /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],

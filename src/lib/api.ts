@@ -39,7 +39,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-export type Summary = { newEnquiries: number; newMessages: number; upcomingStays: number; activeHomes: number; blockedNightsThisMonth: number; today: string };
+export type Summary = { newEnquiries: number; newMessages: number; newReviews: number; upcomingStays: number; activeHomes: number; blockedNightsThisMonth: number; today: string };
+export type ReviewStatus = "pending" | "published" | "hidden";
+export type GuestReview = { id: number; home: string | null; homeSlug: string | null; guestName: string; guestType: string; rating: number; body: string; stayMonth: string; phone: string | null; status: ReviewStatus; createdAt: string };
 export type EnquiryStatus = "new" | "contacted" | "booked" | "closed";
 export type Enquiry = {
   id: number;
