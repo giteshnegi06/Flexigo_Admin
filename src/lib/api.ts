@@ -82,8 +82,24 @@ export type Home = {
   bathrooms: number;
   photos: { url: string; alt: string }[];
   highlights: string[];
+  story: string;
+  checkInTime: string;
+  checkOutTime: string;
+  houseRules: string[];
+  goodFor: StayType[];
+  airbnbUrl: string | null;
+  rooms: HomeRoom[];
+  amenities: HomeAmenity[];
+  reviews: HomeReview[];
+  /** Reviews about the host, shown on every property's page. */
+  sharedReviews: number;
 };
 export type PropertyType = "apartment" | "villa";
+export type StayType = "family" | "couple" | "workation" | "friends";
+export type AmenityGroup = "comfort" | "kitchen" | "work" | "safety" | "outside";
+export type HomeRoom = { name: string; description: string };
+export type HomeAmenity = { group: AmenityGroup; label: string };
+export type HomeReview = { guestName: string; guestType: StayType | "general"; rating: number; body: string; source: string; stayMonth: string };
 export type BlockedNight = { night: string; source: "airbnb" | "booking" | "manual"; note: string | null };
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
