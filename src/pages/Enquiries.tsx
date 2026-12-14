@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, Phone } from "lucide-react";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
 import { api, inr, prettyDate, type Enquiry, type EnquiryStatus } from "../lib/api";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { enquiryTabs, ErrorNote, PageTitle, SubTabs } from "../components/Layout";
 import { StatusButtons } from "../components/StatusButtons";
 
 const statuses: EnquiryStatus[] = ["new", "contacted", "booked", "closed"];
@@ -50,6 +50,7 @@ export function EnquiriesPage() {
 
   return (
     <>
+      <SubTabs tabs={enquiryTabs} />
       <PageTitle title="Enquiries">
         <button onClick={exportCsv} disabled={!rows.length} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-forest hover:bg-forest hover:text-white disabled:opacity-50">
           <Download size={16} aria-hidden /> Export to Excel

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { api, type StaysData } from "../lib/api";
 import { addDays, daysBetween, fmt, nowIst } from "../lib/dates";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { calendarTabs, ErrorNote, PageTitle, SubTabs } from "../components/Layout";
 import { Legend, Timeline, toBars } from "../components/Timeline";
 import { StayCard } from "../components/StayCard";
 
@@ -67,6 +67,7 @@ export function CalendarPage() {
 
   return (
     <>
+      <SubTabs tabs={calendarTabs} />
       <PageTitle title="Calendar" subtitle="Every property, night by night. Tap a stay to see the guest, or tap empty nights to block them.">
         <div className="flex items-center gap-2">
           <button onClick={() => go(addDays(start, -STEP))} aria-label="Two weeks earlier" className="grid size-11 place-items-center rounded-full bg-white hover:bg-forest hover:text-white"><ChevronLeft size={20} aria-hidden /></button>
@@ -81,7 +82,7 @@ export function CalendarPage() {
 
       <section aria-label={`Stays from ${span}`} className="card p-4 sm:p-6">
         {data ? <Timeline data={data} from={start} days={DAYS} selected={chosen} onSelect={(b) => { setPick(null); setChosen(b.key); }} pick={pick} onPickDay={pickDay} /> : <div className="h-64 animate-pulse rounded-2xl bg-canvas" />}
-        <div className="mt-5 border-t border-[#ecebe7] pt-4">
+        <div className="mt-5 border-t border-hairline pt-4">
           <Legend kinds={["stay", "pending", "airbnb", "booking", "manual", "past"]} />
         </div>
       </section>

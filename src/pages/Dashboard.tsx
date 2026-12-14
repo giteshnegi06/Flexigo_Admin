@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { ArrowRight, BedDouble, Inbox, LogIn, MessageSquareText } from "lucide-react";
 import { api, inr, type Enquiry, type StaysData, type Summary } from "../lib/api";
 import { addDays, daysBetween, fmt, monthLength, monthStart, nowIst } from "../lib/dates";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { ErrorNote, PageTitle, useAdmin } from "../components/Layout";
 import { Legend, Timeline, toBars, type Bar } from "../components/Timeline";
 import { StayCard } from "../components/StayCard";
 
@@ -17,6 +17,10 @@ export function DashboardPage() {
   const [latest, setLatest] = useState<Enquiry[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Staff see only the parts of the overview their sections cover.
+  const { me } = useAdmin();
+  const canCal = !!me?.sections.includes("calendar");
+  const canEnq = !!me?.sections.includes("enquiries");
 
   const from = addDays(today, -2);
   const mStart = monthStart(today);
@@ -26,14 +30,20 @@ export function DashboardPage() {
     // One request covers both this month (for the occupancy card) and the two-week timeline.
     const start = mStart < from ? mStart : from;
     const end = addDays(mStart, mDays - 1) > addDays(from, DAYS - 1) ? addDays(mStart, mDays - 1) : addDays(from, DAYS - 1);
-    Promise.all([api<Summary>("/admin/summary"), api<StaysData>(`/admin/stays?from=${start}&to=${end}`), api<Enquiry[]>("/admin/enquiries")])
+    if (!me) return;
+    const none = Promise.resolve(null);
+    Promise.all([
+      api<Summary>("/admin/summary"),
+      canCal ? api<StaysData>(`/admin/stays?from=${start}&to=${end}`) : none,
+      canEnq ? api<Enquiry[]>("/admin/enquiries") : none,
+    ])
       .then(([s, d, e]) => {
         setSummary(s);
         setData(d);
-        setLatest(e.slice(0, 5));
+        setLatest((e ?? []).slice(0, 5));
       })
       .catch((e: Error) => setError(e.message));
-  }, [from, mStart, mDays]);
+  }, [from, mStart, mDays, me, canCal, canEnq]);
 
   const bars = data ? toBars(data) : [];
   const occupying = bars.filter((b) => b.kind !== "pending");
@@ -60,7 +70,7 @@ export function DashboardPage() {
     <>
       {fmt(today, { weekday: "long", day: "numeric", month: "long" })}
       {data && <> · {arrivingToday ? `${arrivingToday} ${arrivingToday === 1 ? "guest arrives" : "guests arrive"} today` : "No arrivals today"}</>}
-      {!!summary?.newEnquiries && (
+      {canEnq && !!summary?.newEnquiries && (
         <>
           {" · "}
           <Link to="/enquiries" className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
@@ -75,9 +85,10 @@ export function DashboardPage() {
     <>
       <PageTitle title="Overview" subtitle={subtitle} />
       <ErrorNote message={error} />
+      {me && !canCal && !canEnq && <p className="card max-w-xl p-5 text-sm text-ink">Welcome, {me.name}. Use the tabs above for the parts of the admin you look after.</p>}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <div className="col-span-2 flex flex-col justify-between rounded-[1.75rem] bg-forest p-5 text-white sm:col-span-1">
+      <div className={`grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 ${canCal || canEnq ? "" : "hidden"}`}>
+        <div className={`col-span-2 ${canCal ? "flex" : "hidden"} flex-col justify-between rounded-[1.75rem] bg-forest p-5 text-white sm:col-span-1`}>
           <p className="flex items-center gap-2 text-sm text-white/75"><BedDouble size={16} aria-hidden /> Booked this month</p>
           <p className="mt-3 text-3xl font-semibold">
             {data ? taken : "–"}
@@ -88,12 +99,12 @@ export function DashboardPage() {
             <Spark values={perDay} max={Math.max(1, homes)} />
           </div>
         </div>
-        <Stat wide icon={LogIn} label="Arriving this week" value={data ? arrivingWeek : "–"} to="/calendar" chips={data ? [`${arrivingToday} today`, `${leavingToday} leaving today`] : []} />
-        <Stat icon={Inbox} label="New enquiries" value={summary ? summary.newEnquiries : "–"} to="/enquiries" note="Waiting for your reply" />
-        <Stat icon={MessageSquareText} label="New messages" value={summary ? summary.newMessages : "–"} to="/messages" note="From the Get in touch form" />
+        {canCal && <Stat wide icon={LogIn} label="Arriving this week" value={data ? arrivingWeek : "–"} to="/calendar" chips={data ? [`${arrivingToday} today`, `${leavingToday} leaving today`] : []} />}
+        {canEnq && <Stat icon={Inbox} label="New enquiries" value={summary ? summary.newEnquiries : "–"} to="/enquiries" note="Waiting for your reply" />}
+        {canEnq && <Stat icon={MessageSquareText} label="New messages" value={summary ? summary.newMessages : "–"} to="/enquiries/messages" note="From the Get in touch form" />}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className={`mt-4 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] ${canCal ? "grid" : "hidden"}`}>
         <section aria-labelledby="who-title" className="card flex min-w-0 flex-col p-5 sm:p-6">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
@@ -109,7 +120,7 @@ export function DashboardPage() {
           ) : (
             <div className="h-48 animate-pulse rounded-2xl bg-canvas" />
           )}
-          <div className="mt-auto border-t border-[#ecebe7] pt-4">
+          <div className="mt-auto border-t border-hairline pt-4">
             <Legend kinds={["stay", "pending", "airbnb", "manual", "past"]} />
           </div>
         </section>
@@ -143,7 +154,7 @@ export function DashboardPage() {
         </aside>
       </div>
 
-      <section aria-labelledby="latest-title" className="card mt-4 p-5 sm:p-6">
+      <section aria-labelledby="latest-title" className={`card mt-4 p-5 sm:p-6 ${canEnq ? "" : "hidden"}`}>
         <div className="flex items-center justify-between">
           <h2 id="latest-title" className="text-lg font-semibold text-forest">Latest enquiries</h2>
           <Link to="/enquiries" className="rounded-full px-3 py-1.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-forest hover:text-white hover:ring-forest">See all</Link>
@@ -151,7 +162,7 @@ export function DashboardPage() {
         {latest.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No enquiries yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#ecebe7]">
+          <ul className="mt-3 divide-y divide-hairline">
             {latest.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-forest">{initials(e.name)}</span>

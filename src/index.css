@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
-/* Same palette as the guest website (see frontend/src/app/globals.css); all text pairs pass WCAG AA.
-   The admin sits on a soft grey canvas with white cards; forest (almost black) marks what is active. */
+/* The blue and white brand palette shared with the guest website (#03195b, #0b2cb1, #1951fc, #3781fc, #cbe9fd);
+   all text pairs pass WCAG AA. The admin sits on a pale blue canvas with white cards. forest (deep navy, #03195b)
+   marks what is active and is used for headings and primary buttons, so bright blue stays an accent.
+   Token names are kept from the first palette so no page had to change. */
 @theme {
-  --color-forest: #1c2b24;
-  --color-forest-soft: #2c4237;
-  --color-stone: #f8f5f0;
-  --color-canvas: #ededea;
-  --color-pine: #b8862f;
-  --color-pine-dark: #8a5d1a;
-  --color-ink: #1f2622;
-  --color-muted: #5c6560;
-  --color-line: #e5e0d7;
+  --color-forest: #03195b;
+  --color-forest-soft: #0b2cb1;
+  --color-stone: #f2f8fe;
+  --color-canvas: #e9f1fc;
+  --color-pine: #3781fc;
+  --color-pine-dark: #1951fc;
+  --color-ink: #15172f;
+  --color-muted: #535a78;
+  --color-line: #d8e3f2;
+  --color-mist: #cbe9fd;
+  /* Light lines and fills inside cards (calendar grid, dividers). */
+  --color-hairline: #e3ebf6;
+  --color-weekend: #f5f9fe;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -19,7 +25,7 @@
 @utility card {
   border-radius: 1.75rem;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(22 32 27 / 0.04), 0 10px 30px -18px rgb(22 32 27 / 0.18);
+  box-shadow: 0 1px 2px rgb(3 25 91 / 0.05), 0 10px 30px -18px rgb(3 25 91 / 0.22);
 }
 
 @layer base {

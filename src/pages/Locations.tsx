@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { api, thumbSrc, type Location } from "../lib/api";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { ErrorNote, PageTitle, propertyTabs, SubTabs } from "../components/Layout";
 import { FormSection, Modal } from "../components/Modal";
 import { ImageUpload } from "../components/ImageUpload";
 
@@ -93,6 +93,7 @@ export function LocationsPage() {
 
   return (
     <>
+      <SubTabs tabs={propertyTabs} />
       <PageTitle title="Locations" subtitle="Each location is a photo card under the home page hero. Guests tap it to see every property there.">
         <button onClick={() => { setOpen({ location: null }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
           <Plus size={18} aria-hidden /> Add a location

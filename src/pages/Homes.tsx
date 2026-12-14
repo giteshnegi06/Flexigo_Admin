@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BedDouble, Images, MapPin, Pencil, Plus, Users } from "lucide-react";
 import { api, inr, thumbSrc, type Home, type Location } from "../lib/api";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { propertyTabs, ErrorNote, PageTitle, SubTabs } from "../components/Layout";
 import { HomeFormModal } from "../components/HomeForm";
 
 // Properties and prices: photo cards of every property; "Add a property" and "Edit" open the step-by-step form.
@@ -26,6 +26,7 @@ export function HomesPage() {
 
   return (
     <>
+      <SubTabs tabs={propertyTabs} />
       <PageTitle title="Properties and prices" subtitle={homes.length ? `${homes.length} ${homes.length === 1 ? "property" : "properties"} · tap Edit to change details, prices or photos` : undefined}>
         <button onClick={() => { setOpen({ home: null }); setDone(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-soft">
           <Plus size={18} aria-hidden /> Add a property

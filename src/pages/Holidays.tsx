@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { api, prettyDate, type Holiday } from "../lib/api";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { calendarTabs, ErrorNote, PageTitle, SubTabs } from "../components/Layout";
 
 // Holidays and festivals highlighted in the website date picker. Lunar festivals move every year,
 // so check next year's dates when the government list comes out (usually in June).
@@ -50,6 +50,7 @@ export function HolidaysPage() {
 
   return (
     <>
+      <SubTabs tabs={calendarTabs} />
       <PageTitle title="Holidays" />
       <p className="-mt-2 mb-5 max-w-2xl text-sm text-muted">These dates are highlighted in the website calendar, and listed under it so guests can plan long weekends. Adding a date that already exists renames it.</p>
       <ErrorNote message={error} />

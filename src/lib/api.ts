@@ -40,6 +40,18 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export type Summary = { newEnquiries: number; newMessages: number; newReviews: number; upcomingStays: number; activeHomes: number; blockedNightsThisMonth: number; today: string };
+/** Parts of the admin a staff member can be given. Overview is open to everyone; Staff is for the owner only. */
+export type Section = "calendar" | "enquiries" | "reviews" | "properties" | "website" | "settings";
+export const sectionLabels: Record<Section, { label: string; hint: string }> = {
+  calendar: { label: "Calendar", hint: "Bookings, blocking nights and holidays" },
+  enquiries: { label: "Enquiries", hint: "Booking enquiries and messages, with guest phone numbers" },
+  reviews: { label: "Reviews", hint: "Publishing and hiding guest reviews" },
+  properties: { label: "Properties", hint: "Properties, prices, photos, locations and places" },
+  website: { label: "Website", hint: "Website text and photos" },
+  settings: { label: "Settings", hint: "Contact details, tax and advance" },
+};
+export type Me = { role: "owner" | "staff"; name: string; email: string | null; sections: Section[] };
+export type StaffMember = { id: number; name: string; email: string; sections: Section[]; isActive: boolean; createdAt: string; lastLoginAt: string | null };
 export type ReviewStatus = "pending" | "published" | "hidden";
 export type GuestReview = { id: number; home: string | null; homeSlug: string | null; guestName: string; guestType: string; rating: number; body: string; stayMonth: string; phone: string | null; status: ReviewStatus; createdAt: string };
 export type EnquiryStatus = "new" | "contacted" | "booked" | "closed";
@@ -160,3 +172,9 @@ export type Stay = { id: number; homeId: number; name: string; phone: string; ch
 /** Back-to-back blocked nights: `to` is the morning after the last night. */
 export type Block = { homeId: number; source: BlockedNight["source"]; note: string | null; from: string; to: string };
 export type StaysData = { today: string; homes: { id: number; name: string; coverPhoto: string }[]; stays: Stay[]; blocks: Block[] };
+export type Settings = { hostName: string; phone: string; email: string; whatsappNumber: string; taxPercent: number; advancePercent: number };
+export type PlaceCategory = "sight" | "walk" | "day-trip" | "cafe" | "essentials";
+export type Place = { id: number; name: string; category: PlaceCategory; description: string; minutesByCar: number | null; sortOrder: number; locationId: number | null };
+/** Website text: each part is free-form JSON whose shape the "Website text" page describes. */
+export type ContentKey = "home" | "dayStory" | "seasons" | "stayTypes" | "faqs" | "about" | "guide" | "policies";
+export type ContentResponse = { content: Record<ContentKey, unknown>; defaults: Record<ContentKey, unknown>; saved: Partial<Record<ContentKey, string>> };

@@ -14,12 +14,12 @@ const CHECK_OUT = 11 / 24;
 
 export const barStyle: Record<BarKind, { pill: string; dot: string; icon: typeof Check; name: string }> = {
   stay: { pill: "bg-forest text-white", dot: "bg-white/15", icon: BedDouble, name: "Booked stay" },
-  past: { pill: "bg-[#dedfda] text-ink/75", dot: "bg-white/70", icon: Check, name: "Stayed" },
-  pending: { pill: "bg-white text-ink ring-1 ring-[#d6d3cc]", dot: "bg-canvas", icon: Hourglass, name: "Enquiry, not confirmed" },
+  past: { pill: "bg-mist/60 text-ink/75", dot: "bg-white/70", icon: Check, name: "Stayed" },
+  pending: { pill: "bg-white text-ink ring-1 ring-line", dot: "bg-canvas", icon: Hourglass, name: "Enquiry, not confirmed" },
   airbnb: { pill: "bg-rose-700 text-white", dot: "bg-white/15", icon: Globe, name: "Airbnb booking" },
   booking: { pill: "bg-forest-soft text-white", dot: "bg-white/15", icon: BedDouble, name: "Direct booking" },
   manual: {
-    pill: "text-ink ring-1 ring-[#d6d3cc] bg-[repeating-linear-gradient(135deg,#f3f2ee_0_6px,#e7e6e1_6px_12px)]",
+    pill: "text-ink ring-1 ring-line bg-[repeating-linear-gradient(135deg,#f2f8fe_0_6px,#e1ebf7_6px_12px)]",
     dot: "bg-white",
     icon: Lock,
     name: "Blocked by you",
@@ -104,7 +104,7 @@ export function Timeline({ data, from, days, selected, onSelect, pick, onPickDay
           // Rows share some spare height, so a short list still fills its card; bars stay centred in the row.
           const stack = Math.max(1, lanes.length) * 2.75 - 0.5;
           return (
-            <div key={h.id} className="flex max-h-[6.5rem] flex-1 border-t border-[#ecebe7]">
+            <div key={h.id} className="flex max-h-[6.5rem] flex-1 border-t border-hairline">
               <div className="sticky left-0 z-20 flex w-[var(--name)] shrink-0 items-center gap-2 bg-white py-2 pr-2 sm:gap-2.5">
                 {h.coverPhoto ? (
                   <img src={imgSrc(h.coverPhoto)} alt="" className="size-8 shrink-0 rounded-full object-cover" />
@@ -122,10 +122,10 @@ export function Timeline({ data, from, days, selected, onSelect, pick, onPickDay
                       onClick={() => onPickDay(h.id, d)}
                       aria-label={`${h.name}, night of ${fmt(d, { day: "numeric", month: "long" })}`}
                       aria-pressed={picked(h.id, d)}
-                      className={`flex-1 border-l border-[#ecebe7] transition-colors ${picked(h.id, d) ? "bg-pine/40" : isWeekend(d) ? "bg-[#f7f7f4] hover:bg-canvas" : "hover:bg-canvas"}`}
+                      className={`flex-1 border-l border-hairline transition-colors ${picked(h.id, d) ? "bg-pine/40" : isWeekend(d) ? "bg-weekend hover:bg-canvas" : "hover:bg-canvas"}`}
                     />
                   ) : (
-                    <div key={d} className={`flex-1 border-l border-[#ecebe7] ${isWeekend(d) ? "bg-[#f7f7f4]" : ""}`} />
+                    <div key={d} className={`flex-1 border-l border-hairline ${isWeekend(d) ? "bg-weekend" : ""}`} />
                   ),
                 )}
                 <div className="pointer-events-none absolute inset-0">

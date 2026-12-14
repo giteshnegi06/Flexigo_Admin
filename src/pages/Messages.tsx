@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
 import { api, prettyDate, type ContactRequest, type EnquiryStatus } from "../lib/api";
-import { ErrorNote, PageTitle } from "../components/Layout";
+import { enquiryTabs, ErrorNote, PageTitle, SubTabs } from "../components/Layout";
 import { StatusButtons } from "../components/StatusButtons";
 
 // Call back requests from the website's "Get in touch" popup.
@@ -34,7 +34,8 @@ export function MessagesPage() {
   const shown = filter === "all" ? rows : rows.filter((r) => r.status === filter);
   return (
     <>
-      <PageTitle title="Messages" />
+      <SubTabs tabs={enquiryTabs} />
+      <PageTitle title="Messages" subtitle="From the Get in touch form on the website." />
       <p className="-mt-2 mb-5 max-w-2xl text-sm text-muted">People who asked for a call back from the "Get in touch" popup on the website.</p>
       <ErrorNote message={error} />
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">

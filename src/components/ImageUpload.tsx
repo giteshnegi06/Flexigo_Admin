@@ -28,7 +28,8 @@ function useDrop(onFiles: (files: File[]) => void) {
 }
 
 /** One photo: a preview, an upload button (or drag a photo onto it), and an optional pasted address. */
-export function ImageUpload({ value, onChange, label, aspect = "aspect-[4/3]", required = false }: { value: string; onChange: (url: string) => void; label: string; aspect?: string; required?: boolean }) {
+// compact: photo on top and a short hint under it, for narrow columns (the Website tab).
+export function ImageUpload({ value, onChange, label, aspect = "aspect-[4/3]", required = false, compact = false }: { value: string; onChange: (url: string) => void; label: string; aspect?: string; required?: boolean; compact?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,8 +52,8 @@ export function ImageUpload({ value, onChange, label, aspect = "aspect-[4/3]", r
   return (
     <div>
       <p className="text-sm font-medium text-forest">{label}{required && <span className="text-red-700"> *</span>}</p>
-      <div className="mt-1.5 flex flex-wrap items-start gap-4">
-        <button type="button" onClick={() => input.current?.click()} {...drop.props} aria-label={value ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`} className={`relative w-48 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed ${aspect} ${drop.over ? "border-forest bg-forest/5" : value ? "border-transparent" : "border-line bg-stone hover:border-forest/40"}`}>
+      <div className={`mt-1.5 flex ${compact ? "flex-col gap-2" : "flex-wrap items-start gap-4"}`}>
+        <button type="button" onClick={() => input.current?.click()} {...drop.props} aria-label={value ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`} className={`relative ${compact ? "w-full" : "w-48"} shrink-0 overflow-hidden rounded-2xl border-2 border-dashed ${aspect} ${drop.over ? "border-forest bg-forest/5" : value ? "border-transparent" : "border-line bg-stone hover:border-forest/40"}`}>
           {value ? <img src={imgSrc(value)} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-muted"><span className="flex flex-col items-center gap-1 text-sm"><ImagePlus size={26} aria-hidden /> Upload photo</span></span>}
           {busy && <span className="absolute inset-0 grid place-items-center bg-white/70"><Loader2 className="animate-spin text-forest" size={26} aria-hidden /></span>}
         </button>
@@ -60,7 +61,7 @@ export function ImageUpload({ value, onChange, label, aspect = "aspect-[4/3]", r
           <button type="button" onClick={() => input.current?.click()} disabled={busy} className={`${btn} bg-forest text-white hover:bg-forest-soft disabled:opacity-60`}>
             <Upload size={16} aria-hidden /> {value ? "Replace photo" : "Upload photo"}
           </button>
-          <p className="text-xs text-muted">JPG, PNG, WebP or AVIF. Large photos are made smaller automatically. You can also drag a photo onto the box.</p>
+          <p className="text-xs text-muted">{compact ? "Or drag a photo onto it." : "JPG, PNG, WebP or AVIF. Large photos are made smaller automatically. You can also drag a photo onto the box."}</p>
           {paste ? (
             <input type="url" value={value.startsWith("/api/media/") ? "" : value} onChange={(e) => onChange(e.target.value.trim())} placeholder="https://images.unsplash.com/photo-..." className="w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-forest" />
           ) : (
