@@ -1,16 +1,16 @@
 import { useState } from "react";
+import { Navigate } from "react-router";
 import { api, sectionLabels } from "../lib/api";
-import { PageTitle, useAdmin } from "../components/Layout";
+import { PageTitle, settingsTabs, SubTabs, useAdmin } from "../components/Layout";
 
-// The signed-in person's own account: what they can use and, for staff, changing their password.
+// Changing your own password. Staff do it on their account page (the person button in the header); the owner
+// does it under Settings, Password.
 const input = "mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base outline-none focus:border-forest";
 const label = "block text-sm font-medium text-forest";
 
-export function AccountPage() {
-  const { me } = useAdmin();
+function ChangePasswordForm({ intro, footer, wide = false }: { intro?: string; footer?: string; wide?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  if (!me) return null;
 
   async function change(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,9 +31,44 @@ export function AccountPage() {
   }
 
   return (
+    <form onSubmit={change} className="card p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-forest">Change your password</h2>
+      {intro && <p className="mt-1 text-sm text-muted">{intro}</p>}
+      <div className={`mt-4 grid gap-4 ${wide ? "lg:grid-cols-3" : ""}`}>
+        <label className={label}>Current password<input name="current" type="password" required autoComplete="current-password" className={input} /></label>
+        <label className={label}>New password<input name="next" type="password" required minLength={8} maxLength={200} autoComplete="new-password" placeholder="At least 8 characters" className={input} /></label>
+        <label className={label}>New password again<input name="again" type="password" required minLength={8} maxLength={200} autoComplete="new-password" className={input} /></label>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <button disabled={busy} className="min-h-11 rounded-full bg-forest px-6 font-semibold text-white hover:bg-forest-soft disabled:opacity-60">{busy ? "Saving..." : "Change password"}</button>
+        {note && <p role="status" className={`text-sm ${note.ok ? "text-emerald-800" : "text-red-700"}`}>{note.text}</p>}
+      </div>
+      {footer && <p className="mt-4 text-xs text-muted">{footer}</p>}
+    </form>
+  );
+}
+
+/** Settings, Password: the owner's sign-in password. */
+export function OwnerPasswordPage() {
+  return (
     <>
-      <PageTitle title="Your account" subtitle={me.role === "owner" ? "You are signed in as the owner, with access to everything." : `Signed in as ${me.name} (${me.email}).`} />
-      <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
+      <SubTabs tabs={settingsTabs} />
+      <PageTitle title="Password" subtitle="The password you sign in with as the owner, leaving the email empty. Staff passwords are not affected." />
+      <ChangePasswordForm wide footer="Forgot it later? Your developer can put back the server password (ADMIN_PASSWORD)." />
+    </>
+  );
+}
+
+/** A staff member's own page: what they can use, and their password. */
+export function AccountPage() {
+  const { me } = useAdmin();
+  if (!me) return null;
+  if (me.role === "owner") return <Navigate to="/settings/password" replace />;
+
+  return (
+    <>
+      <PageTitle title="Your account" subtitle={`Signed in as ${me.name} (${me.email}).`} />
+      <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-forest">What you can use</h2>
           <ul className="mt-3 space-y-2 text-sm">
@@ -43,27 +78,10 @@ export function AccountPage() {
                 <span className="font-medium text-ink">{sectionLabels[s].label}</span> <span className="text-muted">· {sectionLabels[s].hint}</span>
               </li>
             ))}
-            {me.role === "owner" && <li className="font-medium text-ink">Staff accounts</li>}
           </ul>
-          {me.role === "staff" && <p className="mt-4 text-xs text-muted">Need something else? Ask the owner to change your access.</p>}
+          <p className="mt-4 text-xs text-muted">Need something else? Ask the owner to change your access.</p>
         </section>
-        {me.role === "staff" ? (
-          <form onSubmit={change} className="card space-y-4 p-5 sm:p-6">
-            <h2 className="text-lg font-semibold text-forest">Change your password</h2>
-            <label className={label}>Current password<input name="current" type="password" required autoComplete="current-password" className={input} /></label>
-            <label className={label}>New password<input name="next" type="password" required minLength={8} maxLength={200} autoComplete="new-password" className={input} /></label>
-            <label className={label}>New password again<input name="again" type="password" required minLength={8} maxLength={200} autoComplete="new-password" className={input} /></label>
-            <div className="flex flex-wrap items-center gap-3">
-              <button disabled={busy} className="min-h-11 rounded-full bg-forest px-6 font-semibold text-white hover:bg-forest-soft disabled:opacity-60">{busy ? "Saving..." : "Change password"}</button>
-              {note && <p role="status" className={`text-sm ${note.ok ? "text-emerald-800" : "text-red-700"}`}>{note.text}</p>}
-            </div>
-          </form>
-        ) : (
-          <section className="card p-5 text-sm text-ink sm:p-6">
-            <h2 className="text-lg font-semibold text-forest">Owner password</h2>
-            <p className="mt-2">The owner password is the ADMIN_PASSWORD setting on the backend server. Change it there (in Vercel's environment variables) and redeploy.</p>
-          </section>
-        )}
+        <ChangePasswordForm />
       </div>
     </>
   );

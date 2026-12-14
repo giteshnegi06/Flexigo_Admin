@@ -101,13 +101,13 @@ export function Layout() {
           </span>
         </NavLink>
         <div className="order-last w-full min-w-0 xl:order-none xl:mx-auto xl:w-auto">{tabs}</div>
-        {me && (
-          <NavLink to="/account" title={me.role === "owner" ? "Signed in as the owner" : `Signed in as ${me.name}`} className={({ isActive }) => `ml-auto flex min-h-11 max-w-48 items-center gap-2 rounded-full px-3.5 text-sm font-medium xl:ml-0 ${isActive ? "bg-forest text-white" : "bg-white text-ink hover:bg-canvas"}`}>
+        {me?.role === "staff" && (
+          <NavLink to="/account" title={`Signed in as ${me.name}`} className={({ isActive }) => `ml-auto flex min-h-11 max-w-48 items-center gap-2 rounded-full px-3.5 text-sm font-medium xl:ml-0 ${isActive ? "bg-forest text-white" : "bg-white text-ink hover:bg-canvas"}`}>
             <UserRound size={17} aria-hidden /> <span className="truncate xl:sr-only 2xl:not-sr-only">{me.name}</span>
           </NavLink>
         )}
         {/* Between laptop and wide screens the tabs need the room, so Sign out shows as its icon only. */}
-        <button onClick={signOut} title="Sign out" className={`${me ? "" : "ml-auto "}flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-ink shadow-[0_1px_2px_rgb(22_32_27/0.04)] hover:bg-forest hover:text-white xl:ml-0 xl:px-3.5 2xl:px-4`}>
+        <button onClick={signOut} title="Sign out" className={`${me?.role === "staff" ? "" : "ml-auto "}flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-ink shadow-[0_1px_2px_rgb(22_32_27/0.04)] hover:bg-forest hover:text-white xl:ml-0 xl:px-3.5 2xl:px-4`}>
           <LogOut size={17} aria-hidden /> <span className="xl:sr-only 2xl:not-sr-only">Sign out</span>
         </button>
       </header>
@@ -153,6 +153,7 @@ export function SubTabs({ tabs: all }: { tabs: SubTab[] }) {
 export const settingsTabs: SubTab[] = [
   { to: "/settings", label: "Business details" },
   { to: "/settings/staff", label: "Staff", ownerOnly: true },
+  { to: "/settings/password", label: "Password", ownerOnly: true },
 ];
 export const enquiryTabs: SubTab[] = [
   { to: "/enquiries", label: "Booking enquiries", count: "newEnquiries" },

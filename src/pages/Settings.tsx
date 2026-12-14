@@ -51,9 +51,9 @@ export function SettingsPage() {
       <PageTitle title="Settings" subtitle="Contact details used across the website, and the tax and advance used in every price quote." />
       <ErrorNote message={error} />
       {d && (
-        <form onSubmit={save} className="card max-w-3xl p-5 sm:p-6">
+        <form onSubmit={save} className="card p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-forest">Contact details</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <label className={label}>
               Host name
               <input maxLength={60} value={d.hostName} onChange={(e) => set("hostName", e.target.value)} className={input} />
@@ -76,7 +76,7 @@ export function SettingsPage() {
           </div>
 
           <h2 className="mt-8 text-lg font-semibold text-forest">Prices</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <label className={label}>
               Tax (%) *
               <input type="number" required min={0} max={40} step="0.01" value={d.taxPercent} onChange={(e) => set("taxPercent", Number(e.target.value))} className={input} />

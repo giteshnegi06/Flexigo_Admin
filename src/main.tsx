@@ -17,7 +17,7 @@ import { ContentPage } from "./pages/Content";
 import { PlacesPage } from "./pages/Places";
 import { SettingsPage } from "./pages/Settings";
 import { StaffPage } from "./pages/Staff";
-import { AccountPage } from "./pages/Account";
+import { AccountPage, OwnerPasswordPage } from "./pages/Account";
 import { Need } from "./components/Layout";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -52,6 +52,7 @@ const router = createBrowserRouter([
       { path: "places", element: <Navigate to="/homes/places" replace /> },
       { path: "settings", element: <Need section="settings"><SettingsPage /></Need> },
       { path: "settings/staff", element: <Need owner><StaffPage /></Need> },
+      { path: "settings/password", element: <Need owner><OwnerPasswordPage /></Need> },
       { path: "account", element: <Need><AccountPage /></Need> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
